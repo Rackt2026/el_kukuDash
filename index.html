@@ -37,12 +37,17 @@
     .lead { margin:12px auto 22px; color:var(--muted); font-size:clamp(16px,3vw,19px); font-weight:800; line-height:1.7; }
     .setup-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:760px; margin:auto; text-align:left; }
     .setup-card { padding:18px; border:2px solid var(--line); border-radius:22px; background:#fff; }
+    .setup-card.mode-card { grid-column:1/-1; }
+    #danCard[hidden] + .setup-card { grid-column:1/-1; }
     .setup-card legend { padding:0 6px; font-size:16px; font-weight:900; color:var(--purple-dark); }
     .choice-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; }
+    .mode-grid { grid-template-columns:repeat(3,1fr); }
     .choice { min-height:48px; border:2px solid #dcd6ef; border-radius:14px; color:#555d79; background:#f9f7ff; font-size:17px; font-weight:900; cursor:pointer; transition:.15s ease; }
+    .mode-choice { padding:10px 8px; line-height:1.35; }
     .choice:hover { transform:translateY(-2px); border-color:#9489ec; }
     .choice.selected { border-color:var(--purple); color:#fff; background:var(--purple); box-shadow:0 4px 0 var(--purple-dark); }
-    .time-grid { grid-template-columns:repeat(3,1fr); }
+    .time-grid { grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); }
+    [hidden] { display:none!important; }
     .start-button,.result-button { width:min(100%,420px); min-height:62px; margin-top:22px; border:0; border-radius:19px; color:white; background:linear-gradient(#ff894c,var(--orange)); box-shadow:0 7px 0 var(--orange-dark); font-size:21px; font-weight:900; cursor:pointer; transition:.15s ease; }
     .start-button:hover,.result-button:hover { transform:translateY(-2px); filter:brightness(1.04); }
     .start-button:active,.result-button:active { transform:translateY(6px); box-shadow:0 1px 0 var(--orange-dark); }
@@ -66,6 +71,7 @@
     .question-side { min-height:430px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:26px; background:linear-gradient(145deg,#f0edff,#fff); }
     .mode-label { padding:7px 14px; border-radius:999px; color:var(--purple-dark); background:#e5e0ff; font-size:14px; font-weight:900; }
     .question { margin:22px 0 18px; font-size:clamp(56px,10vw,92px); font-weight:1000; letter-spacing:.02em; line-height:1; }
+    .two-digit-mode .question { font-size:clamp(48px,8vw,76px); }
     .answer-box { width:min(80%,280px); min-height:88px; display:grid; place-items:center; border:4px solid #cbc3f5; border-radius:22px; color:var(--purple-dark); background:white; box-shadow:inset 0 3px 0 #f2efff; font-size:52px; font-weight:1000; }
     .answer-box.empty::after { content:"?"; color:#cbc4e5; }
     .combo { min-height:30px; margin-top:14px; color:var(--orange-dark); font-size:18px; font-weight:900; }
@@ -133,6 +139,8 @@
       .start { padding:18px 14px; }
       .logo { width:72px; height:72px; font-size:36px; border-radius:22px; }
       .setup-grid { grid-template-columns:1fr; gap:10px; }
+      .setup-card.mode-card { grid-column:auto; }
+      .mode-grid { grid-template-columns:1fr; }
       .setup-card { padding:13px; }
       .choice { min-height:42px; }
       .game { gap:8px; }
@@ -174,9 +182,17 @@
         <div class="logo" aria-hidden="true">×</div>
         <div class="eyebrow">⚡ 60秒でどこまでいける？</div>
         <h1 id="title">九九ダッシュ！</h1>
-        <p class="lead">答えを入力して、自己ベストをめざそう！</p>
+        <p class="lead">九九や2桁のかけ算に挑戦して、自己ベストをめざそう！</p>
         <div class="setup-grid">
-          <fieldset class="setup-card">
+          <fieldset class="setup-card mode-card">
+            <legend>問題の種類をえらぼう</legend>
+            <div id="modeChoices" class="choice-grid mode-grid" aria-label="問題の種類">
+              <button class="choice mode-choice selected" data-mode="kuku">九九</button>
+              <button class="choice mode-choice" data-mode="tens">10の倍数 × 1桁</button>
+              <button class="choice mode-choice" data-mode="random2">10〜99 × 1桁</button>
+            </div>
+          </fieldset>
+          <fieldset id="danCard" class="setup-card">
             <legend>どの段にする？</legend>
             <div id="danChoices" class="choice-grid" aria-label="練習する段">
               <button class="choice" data-dan="2">2</button><button class="choice" data-dan="3">3</button>
@@ -187,11 +203,13 @@
             </div>
           </fieldset>
           <fieldset class="setup-card">
-            <legend>何秒チャレンジ？</legend>
+            <legend>どの時間にする？</legend>
             <div id="timeChoices" class="choice-grid time-grid" aria-label="制限時間">
               <button class="choice" data-time="30">30秒</button>
               <button class="choice selected" data-time="60">60秒</button>
               <button class="choice" data-time="90">90秒</button>
+              <button class="choice" data-time="180" data-long-time hidden>3分</button>
+              <button class="choice" data-time="300" data-long-time hidden>5分</button>
             </div>
           </fieldset>
         </div>
@@ -200,7 +218,7 @@
       </div>
     </section>
 
-    <section id="gameScreen" class="screen game" aria-label="九九タイムアタック">
+    <section id="gameScreen" class="screen game" aria-label="かけ算タイムアタック">
       <header class="game-top">
         <div class="stat">正解 <span id="score" class="stat-value">0</span>問</div>
         <div id="timerWrap" class="timer-wrap" aria-label="残り時間"><span id="timer" class="timer">60</span></div>
@@ -242,7 +260,7 @@
         <div id="newBest" class="new-best">✨ 自己ベスト更新！</div>
         <div class="result-actions">
           <button id="retryButton" class="result-button">もう一度！</button>
-          <button id="menuButton" class="result-button secondary">段をえらぶ</button>
+          <button id="menuButton" class="result-button secondary">設定をえらぶ</button>
         </div>
       </div>
     </section>
@@ -252,6 +270,7 @@
     (() => {
       const $ = (id) => document.getElementById(id);
       const screens = { start: $('startScreen'), game: $('gameScreen'), result: $('resultScreen') };
+      let selectedMode = 'kuku';
       let selectedDan = 'all';
       let selectedTime = 60;
       let timeLeft = selectedTime;
@@ -271,14 +290,20 @@
       function show(name) {
         Object.entries(screens).forEach(([key, el]) => el.classList.toggle('active', key === name));
         document.body.classList.toggle('game-running', name === 'game');
+        document.body.classList.toggle('two-digit-mode', name === 'game' && selectedMode !== 'kuku');
       }
 
-      function bestKey() { return `kuku-best-${selectedDan}-${selectedTime}`; }
+      function bestKey() { return selectedMode === 'kuku' ? `kuku-best-${selectedDan}-${selectedTime}` : `kuku-best-${selectedMode}-${selectedTime}`; }
       function getBest() { return Number(localStorage.getItem(bestKey()) || 0); }
-      function modeName() { return selectedDan === 'all' ? 'ぜんぶミックス' : `${selectedDan}の段`; }
+      function modeName() {
+        if (selectedMode === 'tens') return '10の倍数 × 1桁';
+        if (selectedMode === 'random2') return '10〜99 × 1桁';
+        return selectedDan === 'all' ? '九九・ぜんぶミックス' : `九九・${selectedDan}の段`;
+      }
+      function durationName() { return selectedTime >= 180 ? `${selectedTime / 60}分` : `${selectedTime}秒`; }
       function updateBestLine() {
         const best = getBest();
-        $('bestLine').textContent = best ? `${modeName()}・${selectedTime}秒のベストは ${best}問！` : 'まだ記録はありません。最初の記録を作ろう！';
+        $('bestLine').textContent = best ? `${modeName()}・${durationName()}のベストは ${best}問！` : 'まだ記録はありません。最初の記録を作ろう！';
       }
 
       function initAudio() {
@@ -315,7 +340,10 @@
       }
 
       function nextQuestion() {
-        const a = selectedDan === 'all' ? Math.floor(Math.random()*8)+2 : Number(selectedDan);
+        let a;
+        if (selectedMode === 'tens') a = (Math.floor(Math.random() * 9) + 1) * 10;
+        else if (selectedMode === 'random2') a = Math.floor(Math.random() * 90) + 10;
+        else a = selectedDan === 'all' ? Math.floor(Math.random()*8)+2 : Number(selectedDan);
         let b = Math.floor(Math.random()*9)+1;
         if (`${a}-${b}` === lastKey) b = b % 9 + 1;
         current = { a, b };
@@ -337,7 +365,8 @@
         $('comboMini').textContent = `${combo}コンボ`;
         $('combo').textContent = combo >= 2 ? `🔥 ${combo}コンボ！` : '';
         const ratio = Math.max(0, timeLeft / selectedTime);
-        $('timer').textContent = Math.ceil(timeLeft);
+        const totalSeconds = Math.ceil(timeLeft);
+        $('timer').textContent = selectedTime >= 180 ? `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2,'0')}` : totalSeconds;
         $('timerWrap').style.setProperty('--timer-angle', `${ratio * 360}deg`);
         $('runner').style.setProperty('--runner-x', `${Math.min(78, score * 3.2)}vw`);
       }
@@ -345,7 +374,7 @@
       function startGame() {
         clearInterval(timerId);
         score = 0; attempts = 0; combo = 0; maxCombo = 0; answer = ''; locked = false; running = true; timeLeft = selectedTime;
-        $('modeLabel').textContent = `${modeName()}・${selectedTime}秒`;
+        $('modeLabel').textContent = `${modeName()}・${durationName()}`;
         nextQuestion(); updateGameUI(); show('game'); sound('start');
         const startedAt = performance.now();
         timerId = setInterval(() => {
@@ -409,6 +438,22 @@
 
       function goMenu() { running = false; clearInterval(timerId); updateBestLine(); show('start'); }
 
+      function updateModeOptions() {
+        const isTwoDigit = selectedMode !== 'kuku';
+        $('danCard').hidden = isTwoDigit;
+        document.querySelectorAll('[data-long-time]').forEach((button) => { button.hidden = !isTwoDigit; });
+        if (!isTwoDigit && selectedTime > 90) {
+          selectedTime = 60;
+          document.querySelectorAll('[data-time]').forEach((button) => button.classList.toggle('selected', button.dataset.time === '60'));
+        }
+        updateBestLine();
+      }
+      $('modeChoices').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-mode]'); if (!button) return;
+        selectedMode = button.dataset.mode;
+        document.querySelectorAll('[data-mode]').forEach((element) => element.classList.toggle('selected', element === button));
+        sound('tap'); updateModeOptions();
+      });
       $('danChoices').addEventListener('click', (event) => {
         const button = event.target.closest('[data-dan]'); if (!button) return;
         selectedDan = button.dataset.dan;
@@ -423,9 +468,10 @@
       });
       function pressKey(key) {
         if (locked) return;
+        const maxDigits = selectedMode === 'kuku' ? 2 : 3;
         if (key === 'clear') answer = answer.slice(0,-1);
         else if (key === 'submit') return submit();
-        else if (answer.length < 2) { answer += key; sound('tap'); }
+        else if (answer.length < maxDigits) { answer += key; sound('tap'); }
         renderAnswer();
       }
       $('keypad').addEventListener('pointerdown', (event) => {
@@ -440,7 +486,8 @@
       });
       window.addEventListener('keydown', (event) => {
         if (!running || locked) return;
-        if (/^[0-9]$/.test(event.key) && answer.length < 2) { answer += event.key; sound('tap'); renderAnswer(); }
+        const maxDigits = selectedMode === 'kuku' ? 2 : 3;
+        if (/^[0-9]$/.test(event.key) && answer.length < maxDigits) { answer += event.key; sound('tap'); renderAnswer(); }
         else if (event.key === 'Backspace') { answer = answer.slice(0,-1); renderAnswer(); }
         else if (event.key === 'Enter') submit();
       });
@@ -452,7 +499,7 @@
         soundOn = !soundOn; $('soundButton').textContent = soundOn ? '🔊' : '🔇';
         $('soundButton').setAttribute('aria-label',soundOn?'効果音を切る':'効果音をつける'); if(soundOn) sound('start');
       });
-      updateBestLine();
+      updateModeOptions();
     })();
   </script>
 </body>
